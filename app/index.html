@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MagicBrush - Edit images using natural language instructions powered by InstructPix2Pix">
+    <title>MagicBrush – Instruction-Based Image Editing</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- ── Header ── -->
+        <header class="app-header animate-in" id="app-header">
+            <div class="logo-badge">
+                <span class="dot"></span>
+                <span>Powered by InstructPix2Pix · MagicBrush</span>
+            </div>
+            <h1 class="app-title">MagicBrush</h1>
+            <p class="app-subtitle">
+                Transform images with natural language instructions. Upload a photo, describe your edit, and watch the magic happen.
+            </p>
+        </header>
+
+        <!-- ── Editor Grid ── -->
+        <main class="editor-grid">
+
+            <!-- Left: Input Panel -->
+            <div class="card animate-in" id="input-panel">
+                <div class="card-header">
+                    <div class="icon">📸</div>
+                    <h2 class="card-title">Source Image</h2>
+                </div>
+
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="Upload source image">
+                    <div class="upload-icon">📁</div>
+                    <p class="upload-text">Drag & drop or click to upload</p>
+                    <p class="upload-hint">Supports JPG, PNG, WebP</p>
+                </div>
+                <input type="file" id="file-input" accept="image/*" hidden>
+
+                <!-- Instruction Input -->
+                <div class="instruction-section">
+                    <div class="card-header">
+                        <div class="icon">✏️</div>
+                        <h2 class="card-title">Edit Instruction</h2>
+                    </div>
+                    <div class="instruction-wrapper">
+                        <textarea 
+                            class="instruction-input" 
+                            id="instruction-input"
+                            placeholder="Describe how you want to edit the image...&#10;e.g., 'Make the sky a beautiful sunset orange'"
+                            maxlength="500"
+                            rows="3"
+                        ></textarea>
+                        <span class="char-count" id="char-count">0/500</span>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls-panel">
+                    <div class="card-header">
+                        <div class="icon">⚙️</div>
+                        <h2 class="card-title">Parameters</h2>
+                    </div>
+                    <div class="controls-grid">
+                        <div class="control-group">
+                            <label class="control-label">
+                                Inference Steps
+                                <span class="control-value" id="steps-value">20</span>
+                            </label>
+                            <input type="range" class="control-slider" id="steps-slider" 
+                                   min="5" max="50" value="20" step="1">
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">
+                                Text Guidance
+                                <span class="control-value" id="text-guidance-value">7.0</span>
+                            </label>
+                            <input type="range" class="control-slider" id="text-guidance-slider" 
+                                   min="1" max="15" value="7" step="0.5">
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">
+                                Image Guidance
+                                <span class="control-value" id="image-guidance-value">1.5</span>
+                            </label>
+                            <input type="range" class="control-slider" id="image-guidance-slider" 
+                                   min="1" max="5" value="1.5" step="0.1">
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label">Seed (optional)</label>
+                            <input type="number" class="control-input" id="seed-input" 
+                                   placeholder="Random" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button class="generate-btn" id="generate-btn" disabled>
+                    <span class="btn-icon">✨</span>
+                    <span class="btn-text">Generate Edit</span>
+                    <div class="spinner" id="spinner"></div>
+                </button>
+                <div class="progress-bar" id="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Right: Output Panel -->
+            <div class="card animate-in-delay" id="output-panel">
+                <div class="card-header">
+                    <div class="icon">🖼️</div>
+                    <h2 class="card-title">Edited Result</h2>
+                </div>
+
+                <!-- Result Display -->
+                <div class="result-zone empty" id="result-zone">
+                    <div class="result-placeholder" id="result-placeholder">
+                        <div class="icon">✨</div>
+                        <p>Your edited image will appear here</p>
+                    </div>
+                </div>
+
+                <!-- Result Metadata -->
+                <div class="result-meta" id="result-meta">
+                    <div class="meta-row">
+                        <span class="meta-label">Processing Time</span>
+                        <span class="meta-value" id="meta-time">—</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Instruction</span>
+                        <span class="meta-value" id="meta-instruction">—</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Parameters</span>
+                        <span class="meta-value" id="meta-params">—</span>
+                    </div>
+                </div>
+
+                <!-- Download Button -->
+                <button class="download-btn" id="download-btn">
+                    💾 Download Edited Image
+                </button>
+            </div>
+        </main>
+
+        <!-- ── Quick Prompts ── -->
+        <section class="quick-prompts animate-in-delay" id="quick-prompts">
+            <h3 class="section-title">
+                <span>💡</span> Quick Edit Prompts
+            </h3>
+            <div class="prompts-grid" id="prompts-grid">
+                <button class="prompt-chip" data-prompt="Change the color to red">🔴 Change color to red</button>
+                <button class="prompt-chip" data-prompt="Make it a winter scene with snow">❄️ Add snow/winter</button>
+                <button class="prompt-chip" data-prompt="Replace the background with a beach">🏖️ Beach background</button>
+                <button class="prompt-chip" data-prompt="Make it look like a painting">🎨 Painting style</button>
+                <button class="prompt-chip" data-prompt="Add sunglasses">🕶️ Add sunglasses</button>
+                <button class="prompt-chip" data-prompt="Change the sky to sunset">🌅 Sunset sky</button>
+                <button class="prompt-chip" data-prompt="Remove the object in the center">🗑️ Remove object</button>
+                <button class="prompt-chip" data-prompt="Make it nighttime with stars">🌙 Nighttime</button>
+                <button class="prompt-chip" data-prompt="Add flowers around it">🌸 Add flowers</button>
+                <button class="prompt-chip" data-prompt="Turn it into a cartoon">🎬 Cartoonify</button>
+            </div>
+        </section>
+
+        <!-- ── Footer ── -->
+        <footer class="app-footer">
+            <p>Built with 
+                <a href="https://osu-nlp-group.github.io/MagicBrush/" target="_blank" rel="noopener">MagicBrush Dataset</a> 
+                & 
+                <a href="https://huggingface.co/docs/diffusers" target="_blank" rel="noopener">HuggingFace Diffusers</a>
+            </p>
+            <p style="margin-top: 4px;">NeurIPS 2023 · InstructPix2Pix Architecture</p>
+        </footer>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast" id="toast">
+        <span id="toast-icon">ℹ️</span>
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
